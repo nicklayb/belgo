@@ -1,0 +1,5 @@
+# Trusts a homelab root CA (ConfigMap key root.pem) for the providers' HTTPS.
+existingSecret: belgo
+extraCaCertificates:
+  configMap: springfield-ca
+  key: root.pem

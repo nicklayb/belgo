@@ -17,6 +17,7 @@ defmodule Belgo.Providers.HomeAssistant.WebSocketClient do
   @behaviour Belgo.Providers.HomeAssistant.Client
 
   alias Belgo.Providers.HomeAssistant.Config
+  alias Belgo.Tls
 
   @timeout_milliseconds 15_000
   @websocket_path "/api/websocket"
@@ -49,7 +50,7 @@ defmodule Belgo.Providers.HomeAssistant.WebSocketClient do
     path = String.trim_trailing(uri.path || "", "/") <> @websocket_path
 
     transport_options =
-      if http_scheme == :https and not config.verify_tls, do: [verify: :verify_none], else: []
+      if http_scheme == :https, do: Tls.transport_options(config.verify_tls), else: []
 
     with {:ok, conn} <-
            Mint.HTTP.connect(http_scheme, uri.host, uri.port,

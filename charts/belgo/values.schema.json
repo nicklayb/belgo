@@ -46,6 +46,15 @@
         }
       }
     },
+    "extraCaCertificates": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "configMap": { "type": "string" },
+        "secret": { "type": "string" },
+        "key": { "type": "string", "minLength": 1 }
+      }
+    },
     "extraEnv": { "type": "array", "items": { "type": "object", "required": ["name"] } },
     "extraEnvFrom": { "type": "array", "items": { "type": "object" } },
     "extraVolumes": { "type": "array", "items": { "type": "object", "required": ["name"] } },

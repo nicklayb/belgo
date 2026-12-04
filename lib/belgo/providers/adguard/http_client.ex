@@ -4,6 +4,7 @@ defmodule Belgo.Providers.Adguard.HttpClient do
   @behaviour Belgo.Providers.Adguard.Client
 
   alias Belgo.Providers.Adguard.Config
+  alias Belgo.Tls
 
   @timeout_milliseconds 15_000
 
@@ -29,12 +30,9 @@ defmodule Belgo.Providers.Adguard.HttpClient do
       auth: {:basic, "#{config.username}:#{config.password}"},
       receive_timeout: @timeout_milliseconds,
       retry: false,
-      connect_options: [transport_opts: transport_options(config)]
+      connect_options: [transport_opts: Tls.transport_options(config.verify_tls)]
     )
   end
-
-  defp transport_options(%Config{verify_tls: true}), do: []
-  defp transport_options(%Config{verify_tls: false}), do: [verify: :verify_none]
 
   defp handle_response({:ok, %Req.Response{status: 200, body: body}}, _path), do: {:ok, body}
 

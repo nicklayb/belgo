@@ -9,6 +9,7 @@ defmodule Belgo.Providers.Prometheus.HttpClient do
   @behaviour Belgo.Providers.Prometheus.Client
 
   alias Belgo.Providers.Prometheus.Config
+  alias Belgo.Tls
 
   @query_path "/api/v1/query"
   @grafana_proxy_path "/api/datasources/proxy/uid"
@@ -37,15 +38,12 @@ defmodule Belgo.Providers.Prometheus.HttpClient do
       headers: authorization(config),
       receive_timeout: @timeout_milliseconds,
       retry: false,
-      connect_options: [transport_opts: transport_options(config)]
+      connect_options: [transport_opts: Tls.transport_options(config.verify_tls)]
     )
   end
 
   defp authorization(%Config{token: nil}), do: []
   defp authorization(%Config{token: token}), do: [authorization: "Bearer #{token}"]
-
-  defp transport_options(%Config{verify_tls: true}), do: []
-  defp transport_options(%Config{verify_tls: false}), do: [verify: :verify_none]
 
   defp handle_response(
          {:ok,

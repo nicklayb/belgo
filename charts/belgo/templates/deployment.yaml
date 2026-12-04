@@ -1,5 +1,10 @@
 {{- $existingSecret := required "existingSecret is required: a Secret holding SECRET_KEY_BASE and LIVE_VIEW_SALT" .Values.existingSecret }}
 {{- $appHost := include "belgo.appHost" . }}
+{{- $extraCa := .Values.extraCaCertificates }}
+{{- if and $extraCa.configMap $extraCa.secret }}
+{{- fail "extraCaCertificates: set either configMap or secret, not both" }}
+{{- end }}
+{{- $extraCaEnabled := or $extraCa.configMap $extraCa.secret }}
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -106,6 +111,11 @@ spec:
             # git and ssh look for their configuration in HOME.
             - name: HOME
               value: /tmp
+            {{- if $extraCaEnabled }}
+            # Trusted by the providers besides the system CAs (git keeps its bundle).
+            - name: BELGO_EXTRA_CA_FILE
+              value: {{ include "belgo.extraCaFile" . }}
+            {{- end }}
             {{- with .Values.extraEnv }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -136,6 +146,11 @@ spec:
               mountPath: /data
             - name: tmp
               mountPath: /tmp
+            {{- if $extraCaEnabled }}
+            - name: extra-ca-certificates
+              mountPath: {{ include "belgo.extraCaDirectory" . }}
+              readOnly: true
+            {{- end }}
             {{- with .Values.extraVolumeMounts }}
             {{- toYaml . | nindent 12 }}
             {{- end }}
@@ -150,6 +165,21 @@ spec:
         # The root filesystem is read-only: the release and git write here.
         - name: tmp
           emptyDir: {}
+        {{- if $extraCa.configMap }}
+        - name: extra-ca-certificates
+          configMap:
+            name: {{ $extraCa.configMap }}
+            items:
+              - key: {{ $extraCa.key }}
+                path: {{ include "belgo.extraCaFileName" . }}
+        {{- else if $extraCa.secret }}
+        - name: extra-ca-certificates
+          secret:
+            secretName: {{ $extraCa.secret }}
+            items:
+              - key: {{ $extraCa.key }}
+                path: {{ include "belgo.extraCaFileName" . }}
+        {{- end }}
         {{- with .Values.extraVolumes }}
         {{- toYaml . | nindent 8 }}
         {{- end }}

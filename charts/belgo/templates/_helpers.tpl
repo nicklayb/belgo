@@ -61,3 +61,16 @@ app.kubernetes.io/instance: {{ .Release.Name }}
 {{- define "belgo.cloneRemote" -}}
 {{- default .Values.git.remote .Values.git.clone.remote }}
 {{- end }}
+
+{{/* Extra CA certificates (BELGO_EXTRA_CA_FILE): mount directory, file name, path. */}}
+{{- define "belgo.extraCaDirectory" -}}
+/etc/belgo/ca
+{{- end }}
+
+{{- define "belgo.extraCaFileName" -}}
+ca.crt
+{{- end }}
+
+{{- define "belgo.extraCaFile" -}}
+{{- printf "%s/%s" (include "belgo.extraCaDirectory" .) (include "belgo.extraCaFileName" .) }}
+{{- end }}

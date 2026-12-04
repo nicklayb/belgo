@@ -280,6 +280,33 @@ this browser (kept in its local storage).
 | `APP_HOST`, `PORT` | `http://localhost:4000`, `4000` | Public URL and listening port |
 | `BELGO_LOG_LEVEL` | `info` | `debug`, `info`, `warning` or `error` (release only) |
 | `BELGO_GIT_REMOTE` / `BELGO_GIT_BRANCH` | – | Override `git.remote` / `git.branch` of `config.yaml` (one branch per instance sharing the data repository) |
+| `BELGO_EXTRA_CA_FILE` | – | PEM file of extra CA certificates trusted by the providers, see [Private CA](#private-ca) |
+
+### Private CA
+
+Providers served with a certificate from a private CA (a homelab root CA, step-ca,
+an OPNsense trust authority…) are verified without `verify_tls: false`: point
+`BELGO_EXTRA_CA_FILE` at a PEM file holding the CA certificate(s) (one or more,
+other PEM entries ignored). They are trusted **in addition** to the system CAs, by
+every provider verifying its certificate (OPNsense, AdGuard Home, Omada, Home
+Assistant, Prometheus / Grafana, Proxmox); the hostname is still checked, so the
+provider `url` must match a name of its certificate. `verify_tls: false` still
+skips verification entirely.
+
+The file is read on the first request and again whenever it changes (modification
+time or size). A missing, unreadable or certificate-less file is logged (`error`,
+`[tls]`) and the system CAs are used alone: Belgo keeps running, and providers
+behind the private CA fail until it is fixed.
+
+```sh
+docker run … -v /srv/belgo/homelab-ca.pem:/etc/belgo/ca/ca.crt:ro \
+  -e BELGO_EXTRA_CA_FILE=/etc/belgo/ca/ca.crt nboisvert/belgo
+```
+
+On Kubernetes, see the chart's `extraCaCertificates`. git (data repository
+versioning, the chart's clone) keeps the image's bundle: a remote behind the private
+CA needs `GIT_SSL_CAINFO` (it **replaces** git's bundle) set to a file holding the
+system and private CAs.
 
 ### Authentication
 
@@ -398,6 +425,11 @@ What the chart does, and why:
   filesystem (an `emptyDir` on `/tmp`, also `HOME`), no capability, no service
   account token; the safe sysctl `net.ipv4.ping_group_range` lets it ping.
 * **Probes** on `/health` (not authenticated).
+* **Private CA:** `extraCaCertificates.configMap` or `.secret` (not both) names the
+  object and `extraCaCertificates.key` (default `ca.crt`) the key holding the PEM;
+  it is mounted read-only at `/etc/belgo/ca/ca.crt` and passed as
+  `BELGO_EXTRA_CA_FILE` (see [Private CA](#private-ca)). An updated ConfigMap /
+  Secret reaches the pod after kubelet's sync and is picked up without restart.
 * **Exposure is yours:** a standard `Ingress` (`ingress.className`, free
   `annotations`, templated) for any controller, or a Gateway API `HTTPRoute`
   (`httpRoute.parentRefs`), both off by default. `extraObjects` renders any other

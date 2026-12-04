@@ -149,6 +149,17 @@ config forbids several pipes on one line), `mix compile --warnings-as-errors`,
   retried), else the empty repository was taken for a finished clone.
 - The release needs `RELEASE_COOKIE` (nixpkgs removes it); the image sets a dummy one
   with distribution disabled.
+- Private CA (owner, 0.10.0): `BELGO_EXTRA_CA_FILE` (PEM, `config :belgo, Belgo.Tls,
+  extra_ca_file:`) is trusted **besides** the system CAs by every provider client:
+  always build `transport_opts` with `Belgo.Tls.transport_options(config.verify_tls)`,
+  never by hand. It returns `[]` without file (Mint defaults), else `cacerts:
+  :public_key.cacerts_get() ++ extra` (cached in `persistent_term` by path + mtime +
+  size); a bad file is logged (`error`) and ignored. Verified in Mint 1.11
+  `ssl_opts/2`: a given `cacerts` only skips Mint's own `add_cacerts`, SNI, partial
+  chain and `customize_hostname_check` stay (tested: wrong host still fails). Chart
+  `extraCaCertificates` (configMap | secret, `key`) mounts `/etc/belgo/ca/ca.crt`.
+  git is left alone (`GIT_SSL_CAINFO` would replace its bundle); AMT keeps its own
+  options (`amt.ca_file`, no hostname check).
 
 ## Browser dependencies (owner: npm, declarative)
 

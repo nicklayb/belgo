@@ -193,3 +193,69 @@ tests:
       - equal:
           path: metadata.namespace
           value: springfield
+
+  - it: trusts no extra CA by default
+    asserts:
+      - notContains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: BELGO_EXTRA_CA_FILE
+            value: /etc/belgo/ca/ca.crt
+      - notContains:
+          path: spec.template.spec.volumes
+          any: true
+          content:
+            name: extra-ca-certificates
+
+  - it: mounts extra CA certificates from a ConfigMap
+    set:
+      extraCaCertificates.configMap: springfield-ca
+    asserts:
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: BELGO_EXTRA_CA_FILE
+            value: /etc/belgo/ca/ca.crt
+      - contains:
+          path: spec.template.spec.containers[0].volumeMounts
+          content:
+            name: extra-ca-certificates
+            mountPath: /etc/belgo/ca
+            readOnly: true
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: extra-ca-certificates
+            configMap:
+              name: springfield-ca
+              items:
+                - key: ca.crt
+                  path: ca.crt
+
+  - it: mounts extra CA certificates from a Secret with a custom key
+    set:
+      extraCaCertificates.secret: springfield-ca
+      extraCaCertificates.key: root.pem
+    asserts:
+      - contains:
+          path: spec.template.spec.volumes
+          content:
+            name: extra-ca-certificates
+            secret:
+              secretName: springfield-ca
+              items:
+                - key: root.pem
+                  path: ca.crt
+      - contains:
+          path: spec.template.spec.containers[0].env
+          content:
+            name: BELGO_EXTRA_CA_FILE
+            value: /etc/belgo/ca/ca.crt
+
+  - it: refuses both a ConfigMap and a Secret for extra CA certificates
+    set:
+      extraCaCertificates.configMap: springfield-ca
+      extraCaCertificates.secret: springfield-ca
+    asserts:
+      - failedTemplate:
+          errorMessage: "extraCaCertificates: set either configMap or secret, not both"

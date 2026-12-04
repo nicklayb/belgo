@@ -7,6 +7,7 @@ defmodule Belgo.Providers.Opnsense.HttpClient do
   @behaviour Belgo.Providers.Opnsense.Client
 
   alias Belgo.Providers.Opnsense.Config
+  alias Belgo.Tls
 
   @all_rows -1
   @timeout_milliseconds 15_000
@@ -33,12 +34,9 @@ defmodule Belgo.Providers.Opnsense.HttpClient do
       auth: {:basic, "#{config.api_key}:#{config.api_secret}"},
       receive_timeout: @timeout_milliseconds,
       retry: false,
-      connect_options: [transport_opts: transport_options(config)]
+      connect_options: [transport_opts: Tls.transport_options(config.verify_tls)]
     )
   end
-
-  defp transport_options(%Config{verify_tls: true}), do: []
-  defp transport_options(%Config{verify_tls: false}), do: [verify: :verify_none]
 
   defp handle_response({:ok, %Req.Response{status: 200, body: %{"rows" => rows}}}, _path)
        when is_list(rows),

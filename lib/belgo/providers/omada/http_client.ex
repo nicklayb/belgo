@@ -31,6 +31,7 @@ defmodule Belgo.Providers.Omada.HttpClient do
   @behaviour Belgo.Providers.Omada.Client
 
   alias Belgo.Providers.Omada.Config
+  alias Belgo.Tls
 
   @timeout_milliseconds 15_000
   @page_size 1000
@@ -136,9 +137,7 @@ defmodule Belgo.Providers.Omada.HttpClient do
       base_url: config.url,
       receive_timeout: @timeout_milliseconds,
       retry: false,
-      connect_options: [
-        transport_opts: if(config.verify_tls, do: [], else: [verify: :verify_none])
-      ]
+      connect_options: [transport_opts: Tls.transport_options(config.verify_tls)]
     )
   end
 

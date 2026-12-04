@@ -43,6 +43,15 @@ git:
     # Branch to start from (e.g. main), defaults to git.branch, else the remote's HEAD.
     sourceBranch: ""
 
+# Private CA certificates (PEM, one or more) trusted by the providers' HTTPS
+# clients besides the system CAs, e.g. a homelab root CA. Name a ConfigMap or a
+# Secret (not both; empty = disabled) and the key holding the PEM: mounted read-only
+# at /etc/belgo/ca/ca.crt and passed as BELGO_EXTRA_CA_FILE. git keeps its own bundle.
+extraCaCertificates:
+  configMap: ""
+  secret: ""
+  key: ca.crt
+
 # Extra environment variables (list of EnvVar), e.g. GIT_SSH_COMMAND.
 extraEnv: []
 # Extra envFrom sources (Secrets / ConfigMaps).

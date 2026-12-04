@@ -23,6 +23,9 @@ config :belgo, Belgo.Reachability, directory: data_path
 config :belgo, Belgo.Versioning, directory: data_path
 config :belgo, Belgo.PortScan, directory: data_path
 
+# Extra CA certificates (PEM) trusted for outgoing HTTPS besides the system ones.
+config :belgo, Belgo.Tls, extra_ca_file: Box.Config.get("BELGO_EXTRA_CA_FILE", test: nil)
+
 config :belgo, Belgo.Discovery,
   directory: data_path,
   refresh_on_start: config_env() != :test
