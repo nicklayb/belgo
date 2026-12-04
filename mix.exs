@@ -39,6 +39,7 @@ defmodule Belgo.MixProject do
       {:bandit, "~> 1.10"},
       {:box, git: "https://github.com/nicklayb/box_ex.git", tag: "0.19.0"},
       {:credo, "~> 1.7.18", runtime: false, only: ~w(dev test)a},
+      {:deps_nix, "~> 3.3", only: :dev},
       {:ecto, "~> 3.13"},
       {:esbuild, "~> 0.8", runtime: Mix.env() == :dev},
       {:gettext, "~> 0.26"},
@@ -59,6 +60,8 @@ defmodule Belgo.MixProject do
   defp aliases do
     [
       setup: ["deps.get", "assets.build"],
+      # deps.nix (the Nix derivations of the release dependencies) follows mix.lock.
+      "deps.update": ["deps.update", "deps.nix"],
       test: [&remove_test_inventory/1, "test"],
       "assets.build": ["tailwind belgo", "esbuild belgo"],
       "assets.deploy": [

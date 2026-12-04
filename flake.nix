@@ -17,9 +17,11 @@
       let
         pkgs = import nixpkgs { inherit system; };
         lib = pkgs.lib;
-        beamPackages = pkgs.beam28Packages;
-        # Move to 1.20 once it is officially released everywhere.
-        elixir = beamPackages.elixir_1_19;
+        # Elixir 1.19 for the release and every dependency built from deps.nix (their
+        # buildMix uses beamPackages.elixir). Move to 1.20 once it is officially
+        # released everywhere.
+        beamPackages = pkgs.beam28Packages.extend (_: previous: { elixir = previous.elixir_1_19; });
+        elixir = beamPackages.elixir;
         # Single source of the version, shared with mix.exs, the Justfile and CI.
         version = lib.strings.trim (builtins.readFile ./VERSION);
 
@@ -49,16 +51,13 @@
           nodejs = pkgs.nodejs;
         };
 
-        mixFodDeps = beamPackages.fetchMixDeps {
-          pname = "belgo-mix-deps";
-          inherit version src;
-          inherit elixir;
-          hash = "sha256-rAf5GtycYsN2U2VlksPpXOZ0jArS2vNzVFDML54uZ4c=";
-        };
+        # One derivation per production dependency, generated from mix.lock by
+        # deps_nix (`just deps-nix`): no fixed-output hash to update.
+        mixNixDeps = pkgs.callPackages ./deps.nix { inherit beamPackages; };
 
         belgo = beamPackages.mixRelease {
           pname = "belgo";
-          inherit version src mixFodDeps;
+          inherit version src mixNixDeps;
           inherit elixir;
 
           TAILWIND_PATH = "${pkgs.tailwindcss_4}/bin/tailwindcss";
@@ -69,7 +68,7 @@
           '';
 
           postBuild = ''
-            mix do deps.loadpaths --no-deps-check, assets.deploy
+            mix do deps.loadpaths --no-deps-check + assets.deploy
           '';
         };
 

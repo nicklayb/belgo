@@ -35,11 +35,23 @@ check:
 	mix compile --warnings-as-errors
 	mix credo
 	mix test
+	just deps-nix-check
 	just chart-check
 
 # Installs dependencies
 deps:
 	mix deps.get
+
+# Regenerates deps.nix (one Nix derivation per release dependency) from mix.lock;
+# run it after changing dependencies (`mix deps.update` already does)
+deps-nix:
+	mix deps.nix
+
+# Fails when deps.nix does not match mix.lock (prefetches GitHub dependencies, needs
+# network)
+deps-nix-check:
+	mix deps.nix --output tmp/deps.nix --app-config-path config
+	diff -u deps.nix tmp/deps.nix || (echo "deps.nix does not match mix.lock: run just deps-nix" && exit 1)
 
 # Cleans up dependencies and build artifacts
 clean:
