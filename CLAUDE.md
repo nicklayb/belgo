@@ -264,6 +264,11 @@ first addressed interface only, other interfaces are named through their
   across clients: a device matching several clients is skipped and reported. A client
   holding a device's reserved IP is that device (renamed on push).
   Bodies must be `application/json` (v0.107.14+); success is 200 with an empty body.
+  ARP auto clients outside known networks are ignored (`Correlation.build`,
+  `@known_networks_only_sources`): auto clients are kept only when their IP is in an
+  inventory network or a provider-reported subnet. Measured 2026-12-04: the ISP box's
+  advanced DMZ filled AdGuard's ARP table with Internet addresses (369 public of 449,
+  plus 10.11.20.17 on the ISP side), all suggested as unknown devices.
 - Networks have an optional DHCP range (`dhcp_start` / `dhcp_end`). Without one, the
   correlation uses the range reported by OPNsense (first Kea subnet `pools` entry,
   format `a - b` parsed defensively, **not verified on a live instance**), never

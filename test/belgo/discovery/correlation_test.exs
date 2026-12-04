@@ -70,6 +70,67 @@ defmodule Belgo.Discovery.CorrelationTest do
     assert [] == correlation.out_of_dhcp_devices
   end
 
+  describe "AdGuard Home auto clients" do
+    test "are kept inside an inventory network" do
+      correlation = Correlation.build(Fixtures.snapshot(), [auto_client("10.0.0.66")])
+
+      assert [%{ips: ["10.0.0.66"]}] = correlation.unknown_devices
+    end
+
+    test "are kept inside a subnet reported by a provider, without a new network of their own" do
+      kwik_e_mart = %Observation{
+        provider: :opnsense,
+        source: :kea_subnet,
+        kind: :network,
+        reference: "kwik-e-mart",
+        cidr: "10.0.7.0/24"
+      }
+
+      correlation =
+        Correlation.build(Fixtures.snapshot(), [kwik_e_mart, auto_client("10.0.7.42")])
+
+      assert ["10.0.7.42"] ==
+               Enum.flat_map(
+                 correlation.unknown_devices ++ correlation.out_of_dhcp_devices,
+                 & &1.ips
+               )
+
+      assert ["10.0.7.0/24"] == Enum.map(correlation.new_networks, & &1.cidr)
+    end
+
+    test "are dropped outside every known network, public or private" do
+      correlation =
+        Correlation.build(Fixtures.snapshot(), [
+          auto_client("104.17.229.118"),
+          auto_client("10.11.20.17")
+        ])
+
+      assert [] == correlation.unknown_devices
+      assert [] == correlation.out_of_dhcp_devices
+      assert [] == correlation.new_networks
+      assert [] == Correlation.discovered_addresses(correlation)
+    end
+
+    test "persistent clients outside every known network are kept" do
+      sideshow_bob = %Observation{
+        provider: :adguard,
+        source: :adguard_client,
+        kind: :device,
+        reference: "Sideshow Bob",
+        ip: "10.11.20.17",
+        description: "Sideshow Bob"
+      }
+
+      correlation = Correlation.build(Fixtures.snapshot(), [sideshow_bob])
+
+      assert ["10.11.20.17"] ==
+               Enum.flat_map(
+                 correlation.unknown_devices ++ correlation.out_of_dhcp_devices,
+                 & &1.ips
+               )
+    end
+  end
+
   test "suggests new networks only", %{observations: observations} do
     correlation = Correlation.build(Fixtures.snapshot(), observations)
 
@@ -416,5 +477,16 @@ defmodule Belgo.Discovery.CorrelationTest do
       end)
 
     %{snapshot | devices: devices}
+  end
+
+  defp auto_client(ip) do
+    %Observation{
+      provider: :adguard,
+      source: :adguard_auto_client,
+      kind: :device,
+      reference: ip,
+      ip: ip,
+      description: "ARP"
+    }
   end
 end

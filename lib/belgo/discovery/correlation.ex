@@ -150,14 +150,15 @@ defmodule Belgo.Discovery.Correlation do
   def build(%Snapshot{} = snapshot, observations, workloads \\ []) do
     observations_by_kind = Enum.group_by(observations, & &1.kind)
     context = device_context(snapshot)
+    network_observations = Map.get(observations_by_kind, :network, [])
+    known_cidrs = known_cidrs(snapshot, network_observations)
 
     device_observations =
       observations_by_kind
       |> Map.get(:device, [])
+      |> Enum.filter(&within_known_networks?(&1, known_cidrs))
       |> Enum.flat_map(&drop_loopback_address/1)
       |> Enum.map(&release_floating_mac(&1, context))
-
-    network_observations = Map.get(observations_by_kind, :network, [])
 
     {new_networks, network_divergences} = correlate_networks(snapshot, network_observations)
 
@@ -389,6 +390,33 @@ defmodule Belgo.Discovery.Correlation do
   end
 
   @floating_mac_sources [:adguard_client, :adguard_auto_client, :omada_client]
+
+  # Sources reporting any address the router talks to (AdGuard Home's ARP auto
+  # clients include Internet hosts behind an advanced DMZ), kept only inside known networks.
+  @known_networks_only_sources [:adguard_auto_client]
+
+  defp known_cidrs(snapshot, network_observations) do
+    (Enum.map(snapshot.networks, & &1.cidr) ++ Enum.map(network_observations, & &1.cidr))
+    |> Enum.uniq()
+    |> Enum.flat_map(&parse_cidr/1)
+  end
+
+  defp parse_cidr(cidr) do
+    case Cidr.parse(cidr) do
+      {:ok, parsed_cidr} -> [parsed_cidr]
+      :error -> []
+    end
+  end
+
+  defp within_known_networks?(%Observation{source: source, ip: ip}, known_cidrs)
+       when source in @known_networks_only_sources do
+    case IpAddress.parse(ip) do
+      {:ok, address} -> Enum.any?(known_cidrs, &Cidr.contains?(&1, address))
+      :error -> false
+    end
+  end
+
+  defp within_known_networks?(_observation, _known_cidrs), do: true
 
   defp drop_loopback_address(%Observation{ip: ip} = observation) do
     if IpAddress.loopback?(ip) do
