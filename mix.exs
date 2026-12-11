@@ -61,6 +61,7 @@ defmodule Belgo.MixProject do
     [
       setup: ["deps.get", "assets.build"],
       # deps.nix (the Nix derivations of the release dependencies) follows mix.lock.
+      "deps.get": ["deps.get", "deps.nix"],
       "deps.update": ["deps.update", "deps.nix"],
       test: [&remove_test_inventory/1, "test"],
       "assets.build": ["tailwind belgo", "esbuild belgo"],
