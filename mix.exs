@@ -57,11 +57,36 @@ defmodule Belgo.MixProject do
     ]
   end
 
+  @lock_path "mix.lock"
+  @deps_nix_path "deps.nix"
+  @deps_nix_digest_path "tmp/deps_nix.lock.sha256"
+
+  # Regenerates deps.nix when mix.lock is not the one it was last generated from.
+  # Generation downloads GitHub dependencies to hash them, so it is skipped when the
+  # lock is unchanged (the dev shell runs deps.get on every entry).
+  defp sync_deps_nix(_arguments) do
+    lock_digest = lock_digest()
+
+    if File.read(@deps_nix_digest_path) != {:ok, lock_digest} or not File.exists?(@deps_nix_path) do
+      Mix.Task.run("deps.nix")
+      File.mkdir_p!(Path.dirname(@deps_nix_digest_path))
+      File.write!(@deps_nix_digest_path, lock_digest)
+    end
+  end
+
+  defp lock_digest do
+    @lock_path
+    |> File.read!()
+    |> then(&:crypto.hash(:sha256, &1))
+    |> Base.encode16(case: :lower)
+  end
+
   defp aliases do
     [
       setup: ["deps.get", "assets.build"],
       # deps.nix (the Nix derivations of the release dependencies) follows mix.lock.
-      "deps.update": ["deps.update", "deps.nix"],
+      "deps.get": ["deps.get", &sync_deps_nix/1],
+      "deps.update": ["deps.update", &sync_deps_nix/1],
       test: [&remove_test_inventory/1, "test"],
       "assets.build": ["tailwind belgo", "esbuild belgo"],
       "assets.deploy": [

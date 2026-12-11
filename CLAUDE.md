@@ -124,9 +124,11 @@ config forbids several pipes on one line), `mix compile --warnings-as-errors`,
   (`{:deps_nix, only: :dev}`) into `deps.nix` (committed; `:prod` deps only, the
   GitHub `box` dep gets a prefetched `fetchFromGitHub` hash), loaded by
   `mixNixDeps = pkgs.callPackages ./deps.nix { inherit beamPackages; }` (no more
-  `mixFodDeps` hash). After any `mix.lock` change run `just deps-nix` (`mix deps.update`
-  already does it through an alias; `deps.get` is not aliased because the dev shell
-  runs it on every entry and deps_nix downloads GitHub deps to hash them).
+  `mixFodDeps` hash). `mix deps.get` and `mix deps.update` regenerate it through aliases, but only when
+  `mix.lock` differs from the lock of the last generation (SHA-256 kept in
+  `tmp/deps_nix.lock.sha256`, `sync_deps_nix/1` in `mix.exs`): deps_nix downloads
+  GitHub deps to hash them, and the dev shell runs `deps.get` on every entry.
+  `just deps-nix` still forces a regeneration.
   `just deps-nix-check` (in `just check`, needs network) regenerates into
   `tmp/deps.nix` and fails when it differs. `beamPackages` is `beam28Packages`
   extended with `elixir = elixir_1_19`, else the deps' `buildMix` used 1.18.
