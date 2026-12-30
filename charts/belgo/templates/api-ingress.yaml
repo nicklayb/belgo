@@ -1,0 +1,48 @@
+{{- if .Values.apiIngress.enabled }}
+{{- $fullname := include "belgo.fullname" . }}
+{{- $className := default .Values.ingress.className .Values.apiIngress.className }}
+{{- $tls := default .Values.ingress.tls .Values.apiIngress.tls }}
+{{- $path := .Values.apiIngress.path }}
+{{- $hosts := .Values.apiIngress.hosts }}
+{{- if not $hosts }}
+  {{- $hosts = list }}
+  {{- range .Values.ingress.hosts }}
+    {{- $hosts = append $hosts .host }}
+  {{- end }}
+{{- end }}
+{{- if not $hosts }}
+  {{- fail "apiIngress.hosts is required when ingress.hosts is empty" }}
+{{- end }}
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: {{ $fullname }}-api
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "belgo.labels" . | nindent 4 }}
+  {{- with .Values.apiIngress.annotations }}
+  annotations:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+spec:
+  {{- with $className }}
+  ingressClassName: {{ . }}
+  {{- end }}
+  {{- with $tls }}
+  tls:
+    {{- tpl (toYaml .) $ | nindent 4 }}
+  {{- end }}
+  rules:
+    {{- range $hosts }}
+    - host: {{ tpl . $ | quote }}
+      http:
+        paths:
+          - path: {{ $path }}
+            pathType: Prefix
+            backend:
+              service:
+                name: {{ $fullname }}
+                port:
+                  name: http
+    {{- end }}
+{{- end }}

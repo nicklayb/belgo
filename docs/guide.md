@@ -473,6 +473,9 @@ What the chart does, and why:
   `annotations`, templated) for any controller, or a Gateway API `HTTPRoute`
   (`httpRoute.parentRefs`), both off by default. `extraObjects` renders any other
   manifest with the release (a Traefik `Middleware`, a `NetworkPolicy`…).
+  `apiIngress.enabled` adds a second `Ingress` for `/graphql` (`apiIngress.path`)
+  with its own `annotations`, so the API can skip the forward auth of the main one
+  (API keys authenticate it); class, hosts and TLS default to those of `ingress`.
   `hostNetwork: true` lets Wake-on-LAN broadcasts reach the LAN (not needed when
   OPNsense sends them, see its `wake_on_lan` option).
 * `values.schema.json` rejects unknown keys and invalid values at install time.
