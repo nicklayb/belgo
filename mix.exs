@@ -36,6 +36,8 @@ defmodule Belgo.MixProject do
 
   defp deps do
     [
+      {:absinthe, "~> 1.7"},
+      {:absinthe_plug, "~> 1.5"},
       {:bandit, "~> 1.10"},
       {:box, git: "https://github.com/nicklayb/box_ex.git", tag: "0.19.0"},
       {:credo, "~> 1.7.18", runtime: false, only: ~w(dev test)a},

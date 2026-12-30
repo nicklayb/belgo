@@ -17,6 +17,16 @@ defmodule BelgoWeb.Router do
     get("/health", Health.Controller, :show)
   end
 
+  # Authenticated by API key, not by the Authelia headers of the browser pipeline.
+  pipeline :api do
+    plug(BelgoWeb.Plugs.ApiKey)
+  end
+
+  scope "/" do
+    pipe_through(:api)
+    forward("/graphql", Absinthe.Plug, schema: BelgoWeb.Api.Schema)
+  end
+
   # Discovery is now part of the Overview: former links keep working.
   scope "/", BelgoWeb do
     pipe_through(:browser)

@@ -269,6 +269,45 @@ The interface is in English and French and follows the browser language. The
 *Settings* page (the user button at the bottom of the menu) forces a language for
 this browser (kept in its local storage).
 
+## API
+
+GraphQL endpoint: `POST /graphql` (JSON body `{"query": …, "variables": …}`).
+It is a thin entry point: the logic lives in `Belgo.Api`, which another transport
+could reuse.
+
+**API keys** are generated on the *Settings* page (*API keys*): a name (lowercase
+letters, digits, `-`, `_`) gives a secret shown **once**; only its SHA-256 hash goes
+into `api.yaml`, next to the inventory files (committed by the git versioning).
+`api.yaml` is read at start and by *Reload files* (Settings), never watched.
+
+```yaml
+# api.yaml
+api_keys:
+  app_one: "<sha-256 of the key, lowercase hex>"
+  second_app: "<sha-256 of the key, lowercase hex>"
+```
+
+A key can also be added by hand: `printf '%s' "$KEY" | sha256sum`. Requests send
+`Authorization: Bearer <key>`; without a known key the answer is `401`. Each request
+logs the key name (`info`: `[api] [app_one] POST /graphql`; refused ones: `warning`).
+`/graphql` is not behind the Authelia headers: the proxy must let it through
+(Authelia bypass rule) since callers authenticate with their key.
+
+```graphql
+query { devices(search: "burns") { id name hostname kind interfaces { mac ip } } }
+
+mutation { wakeOnLan(deviceId: "burns-node") { status device { id name } } }
+```
+
+* `devices(search: String)`: devices matching the global search (name, hostname,
+  MAC, IP, DNS names, tags…, best matches first); every device without `search`.
+* `wakeOnLan(deviceId: String!)`: sends the magic packet to the first interface of
+  the device with a MAC address, the way the device page does (OPNsense when it
+  handles wake-on-LAN, else a broadcast). `status`: `WATCHING`, `ALREADY_WATCHING`
+  or `NOT_WATCHED`. It answers once the packet is sent, **without waiting** for the
+  device to boot; errors carry `extensions.code` (`DEVICE_NOT_FOUND`,
+  `NO_MAC_ADDRESS`, `DISABLED`…).
+
 ## Configuration
 
 | Variable | Default | |
