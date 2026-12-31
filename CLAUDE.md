@@ -481,6 +481,17 @@ first addressed interface only, other interfaces are named through their
   `[]` on invalid input). Verified in the core / plugins sources (master), **not on
   the owner's instance**. Pure part: `Opnsense.WakeOnLan`. Logs `info` / `error`
   (`[wake_on_lan] [opnsense] [mac]`).
+- API (owner): `POST /graphql` (Absinthe, `BelgoWeb.Api.Schema`) is only an entry
+  point, no logic (owner may switch to JSON): fields delegate to `Belgo.Api`
+  (`devices/1` through `Belgo.Search`, `wake_device/1` through `WakeOnLan.wake/4`,
+  first interface with a MAC). Keys: `api.yaml` (`api_keys: name: sha256 hex`,
+  `Belgo.Api.KeyFile`), held by `Belgo.Api.KeyStore` (read at boot and on *Reload
+  files* only; generating / revoking from Settings edits file and memory, on top of
+  the file's current content), `Belgo.Api.Key` (pure: random `belgo_…` secret, hash,
+  name format). `BelgoWeb.Plugs.ApiKey` (`Authorization: Bearer`, 401 JSON, logs
+  `[api] [<key name>] METHOD path`); the route is outside the browser pipeline
+  (no Authelia headers: the proxy must bypass `/graphql`). `wakeOnLan` answers once
+  the packet is sent, never waits for the boot (a Traefik middleware must retry).
 - Open ports (owner: never disturb the device): `Belgo.PortScan.Server` (like
   Reachability: per address, in memory, `port_scan.cache_duration` 1h, pending
   broadcast then result, `{:port_scan_changed, [AddressScan]}` on `port_scan`).

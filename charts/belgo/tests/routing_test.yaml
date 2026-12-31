@@ -2,6 +2,7 @@ suite: ingress and HTTPRoute
 templates:
   - templates/ingress.yaml
   - templates/httproute.yaml
+  - templates/api-ingress.yaml
 tests:
   - it: renders nothing by default
     asserts:
@@ -27,6 +28,75 @@ tests:
       - equal:
           path: spec.rules[0].http.paths[0].backend.service.port.name
           value: http
+
+  - it: renders no API ingress by default
+    template: templates/api-ingress.yaml
+    set:
+      ingress.enabled: true
+    asserts:
+      - hasDocuments:
+          count: 0
+
+  - it: routes /graphql on its own ingress, without the main annotations
+    template: templates/api-ingress.yaml
+    set:
+      ingress.enabled: true
+      ingress.className: traefik
+      ingress.annotations:
+        traefik.ingress.kubernetes.io/router.middlewares: springfield-authelia@kubernetescrd
+      ingress.hosts:
+        - host: belgo.springfield.lan
+          paths:
+            - path: /
+              pathType: Prefix
+      ingress.tls:
+        - hosts: [belgo.springfield.lan]
+      apiIngress.enabled: true
+    asserts:
+      - equal:
+          path: metadata.name
+          value: RELEASE-NAME-belgo-api
+      - notExists:
+          path: metadata.annotations
+      - equal:
+          path: spec.ingressClassName
+          value: traefik
+      - equal:
+          path: spec.rules[0].host
+          value: belgo.springfield.lan
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /graphql
+      - equal:
+          path: spec.tls[0].hosts[0]
+          value: belgo.springfield.lan
+
+  - it: lets the API ingress override class, hosts and path
+    template: templates/api-ingress.yaml
+    set:
+      apiIngress.enabled: true
+      apiIngress.className: nginx
+      apiIngress.path: /api
+      apiIngress.hosts: [api.springfield.lan]
+    asserts:
+      - equal:
+          path: spec.ingressClassName
+          value: nginx
+      - equal:
+          path: spec.rules[0].host
+          value: api.springfield.lan
+      - equal:
+          path: spec.rules[0].http.paths[0].path
+          value: /api
+
+  - it: needs a host for the API ingress
+    template: templates/api-ingress.yaml
+    set:
+      apiIngress.enabled: true
+      ingress.hosts: []
+    asserts:
+      - failedTemplate:
+          errorMessage: "apiIngress.hosts is required when ingress.hosts is empty"
 
   - it: requires parent references for the HTTPRoute
     template: templates/httproute.yaml

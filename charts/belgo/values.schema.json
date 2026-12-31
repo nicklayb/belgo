@@ -118,6 +118,18 @@
         "tls": { "type": "array" }
       }
     },
+    "apiIngress": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "enabled": { "type": "boolean" },
+        "className": { "type": "string" },
+        "annotations": { "type": "object" },
+        "path": { "type": "string", "minLength": 1 },
+        "hosts": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+        "tls": { "type": "array" }
+      }
+    },
     "httpRoute": {
       "type": "object",
       "additionalProperties": false,

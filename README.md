@@ -23,6 +23,7 @@ can edit by hand and version with git; there is no database.
   wake-on-LAN. The hosting view shows live pods and Docker containers (Prometheus)
   and where Proxmox guests run.
 * Home plan in 2D and 3D with devices placed in their rooms.
+* GraphQL API (device search, wake-on-LAN) with named API keys.
 * English and French interface.
 
 Details: [docs/guide.md](docs/guide.md).

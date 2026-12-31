@@ -1,0 +1,20 @@
+# The GraphQL API on its own Ingress: no forward auth, API keys instead.
+existingSecret: belgo
+ingress:
+  enabled: true
+  className: traefik
+  annotations:
+    traefik.ingress.kubernetes.io/router.middlewares: '{{ .Release.Namespace }}-belgo-authelia@kubernetescrd'
+  hosts:
+    - host: belgo.springfield.lan
+      paths:
+        - path: /
+          pathType: Prefix
+  tls:
+    - hosts:
+        - belgo.springfield.lan
+      secretName: belgo-tls
+apiIngress:
+  enabled: true
+  annotations:
+    traefik.ingress.kubernetes.io/router.entrypoints: websecure

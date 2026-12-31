@@ -9,6 +9,7 @@ defmodule Belgo.Application do
       {Phoenix.PubSub, name: Belgo.PubSub},
       {Task.Supervisor, name: Belgo.TaskSupervisor},
       {Belgo.Inventory.Store, storage: inventory_storage(), pubsub: Belgo.PubSub},
+      {Belgo.Api.KeyStore, Application.fetch_env!(:belgo, Belgo.Api)},
       {Belgo.Reachability.Server, reachability_options()},
       {Belgo.PortScan.Server, port_scan_options()},
       {Registry, keys: :unique, name: Belgo.WakeOnLan.Registry},

@@ -11,6 +11,7 @@ defmodule BelgoWeb.Settings.Live do
 
   use BelgoWeb, :live_view
 
+  alias Belgo.Api.KeyStore
   alias Belgo.Inventory
   alias Belgo.Versioning.Server, as: VersioningServer
   alias Belgo.Versioning.Status, as: VersioningStatus
@@ -27,8 +28,15 @@ defmodule BelgoWeb.Settings.Live do
      |> assign(:page_title, gettext("Settings"))
      |> assign(:git_status, nil)
      |> assign(:pushing?, false)
+     |> assign(:generated_key, nil)
+     |> assign(:api_key_form, api_key_form())
+     |> assign_api_keys()
      |> refresh_git_status()}
   end
+
+  defp api_key_form, do: to_form(%{"name" => ""}, as: :api_key)
+
+  defp assign_api_keys(socket), do: assign(socket, :api_key_names, KeyStore.names())
 
   @impl Phoenix.LiveView
   def handle_async(:git_status, {:ok, status}, socket),
@@ -81,15 +89,64 @@ defmodule BelgoWeb.Settings.Live do
   end
 
   def handle_event("reload", _params, socket) do
-    case Inventory.reload() do
-      :ok ->
+    api_result = KeyStore.reload()
+    socket = assign_api_keys(socket)
+
+    case {Inventory.reload(), api_result} do
+      {:ok, :ok} ->
         {:noreply, put_flash(socket, :info, gettext("Inventory reloaded from disk."))}
 
-      {:error, {:invalid_inventory, messages}} ->
+      {inventory_result, api_result} ->
+        messages = reload_errors(inventory_result) ++ reload_errors(api_result)
         message = Enum.join([gettext("The files are invalid, nothing changed:") | messages], "\n")
         {:noreply, put_flash(socket, :error, message)}
     end
   end
+
+  def handle_event("api-key-generate", %{"api_key" => %{"name" => name}}, socket) do
+    name = String.trim(name)
+
+    case KeyStore.generate(name) do
+      {:ok, secret} ->
+        {:noreply,
+         socket
+         |> assign(:generated_key, %{name: name, secret: secret})
+         |> assign(:api_key_form, api_key_form())
+         |> assign_api_keys()}
+
+      {:error, reason} ->
+        {:noreply, put_flash(socket, :error, api_key_error(reason))}
+    end
+  end
+
+  def handle_event("api-key-revoke", %{"name" => name}, socket) do
+    socket =
+      case KeyStore.revoke(name) do
+        :ok -> put_flash(socket, :info, gettext("API key %{name} revoked.", name: name))
+        {:error, reason} -> put_flash(socket, :error, api_key_error(reason))
+      end
+
+    socket = assign(socket, :generated_key, nil)
+    {:noreply, assign_api_keys(socket)}
+  end
+
+  def handle_event("api-key-dismiss", _params, socket),
+    do: {:noreply, assign(socket, :generated_key, nil)}
+
+  defp reload_errors(:ok), do: []
+  defp reload_errors({:error, {:invalid_inventory, messages}}), do: messages
+  defp reload_errors({:error, messages}) when is_list(messages), do: messages
+
+  defp api_key_error(:invalid_name),
+    do: gettext("A key name uses lowercase letters, digits, - and _ (64 at most).")
+
+  defp api_key_error(:name_taken), do: gettext("A key with this name exists already.")
+  defp api_key_error(:not_found), do: gettext("This API key does not exist.")
+
+  defp api_key_error({:file, messages}),
+    do: Enum.join([gettext("api.yaml is invalid:") | messages], "\n")
+
+  defp api_key_error(reason), do: gettext("Failed: %{reason}", reason: inspect(reason))
 
   @impl Phoenix.LiveView
   def render(assigns) do
@@ -125,6 +182,62 @@ defmodule BelgoWeb.Settings.Live do
         </.card>
 
         <.git_card status={@git_status} pushing?={@pushing?} />
+
+        <.card title={gettext("API keys")} id="api-keys">
+          <p class="text-sm text-muted">
+            {gettext(
+              "Keys authenticate requests to /graphql (Authorization: Bearer <key>). Only their hash is stored in api.yaml; a key is shown once."
+            )}
+          </p>
+          <div
+            :if={@generated_key}
+            id="generated-api-key"
+            class="mt-3 space-y-2 rounded-md bg-surface-muted p-3 text-sm"
+          >
+            <p class="font-medium">
+              {gettext("Key %{name}: copy it now, it will not be shown again.",
+                name: @generated_key.name
+              )}
+            </p>
+            <p class="flex items-center gap-2">
+              <code id="generated-api-key-secret" class="font-mono text-xs break-all">
+                {@generated_key.secret}
+              </code>
+              <.copy_button id="copy-api-key" text={@generated_key.secret} />
+            </p>
+            <Form.button size={:small} variant={:ghost} phx-click="api-key-dismiss">
+              {gettext("Done")}
+            </Form.button>
+          </div>
+          <ul :if={@api_key_names != []} id="api-key-list" class="mt-3 divide-y divide-border text-sm">
+            <li :for={name <- @api_key_names} class="flex items-center justify-between py-2">
+              <span class="font-mono">{name}</span>
+              <Form.button
+                size={:small}
+                variant={:ghost}
+                phx-click="api-key-revoke"
+                phx-value-name={name}
+                data-confirm={gettext("Revoke the key %{name}?", name: name)}
+              >
+                {gettext("Revoke")}
+              </Form.button>
+            </li>
+          </ul>
+          <p :if={@api_key_names == []} class="mt-3 text-sm text-muted">
+            {gettext("No API key.")}
+          </p>
+          <.form
+            for={@api_key_form}
+            id="api-key-form"
+            phx-submit="api-key-generate"
+            class="mt-3 space-y-3"
+          >
+            <Form.input field={@api_key_form[:name]} label={gettext("Key name")} />
+            <Form.button type="submit">
+              <.icon name="hero-key-mini" class="size-4" /> {gettext("Generate")}
+            </Form.button>
+          </.form>
+        </.card>
 
         <.card title={gettext("Inventory files")} id="inventory-files">
           <p class="text-sm text-muted">

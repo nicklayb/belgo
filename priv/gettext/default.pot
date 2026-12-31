@@ -765,6 +765,7 @@ msgid "Domain"
 msgstr ""
 
 #: lib/belgo_web/live/plans/editor.ex:1365
+#: lib/belgo_web/live/settings/live.ex:208
 #, elixir-autogen, elixir-format
 msgid "Done"
 msgstr ""
@@ -1173,7 +1174,7 @@ msgstr ""
 msgid "Interfaces added to %{name}."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:86
+#: lib/belgo_web/live/settings/live.ex:97
 #, elixir-autogen, elixir-format
 msgid "Inventory reloaded from disk."
 msgstr ""
@@ -1832,7 +1833,7 @@ msgid "Pulling…"
 msgstr ""
 
 #: lib/belgo_web/live/devices/show.ex:358
-#: lib/belgo_web/live/settings/live.ex:233
+#: lib/belgo_web/live/settings/live.ex:345
 #: lib/belgo_web/live/virtual_ips/show.ex:157
 #, elixir-autogen, elixir-format
 msgid "Push"
@@ -1881,7 +1882,7 @@ msgstr ""
 msgid "Refresh"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:136
+#: lib/belgo_web/live/settings/live.ex:248
 #, elixir-autogen, elixir-format
 msgid "Reload files"
 msgstr ""
@@ -2182,7 +2183,7 @@ msgstr ""
 msgid "The cluster or host answering for this address."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:89
+#: lib/belgo_web/live/settings/live.ex:101
 #, elixir-autogen, elixir-format
 msgid "The files are invalid, nothing changed:"
 msgstr ""
@@ -2545,34 +2546,34 @@ msgstr ""
 msgid "virtual IP"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:117
+#: lib/belgo_web/live/settings/live.ex:173
 #, elixir-autogen, elixir-format
 msgid "Automatic (browser language)"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:108
+#: lib/belgo_web/live/settings/live.ex:164
 #, elixir-autogen, elixir-format
 msgid "Interface language"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:106
+#: lib/belgo_web/live/settings/live.ex:162
 #, elixir-autogen, elixir-format
 msgid "Language"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:122
+#: lib/belgo_web/live/settings/live.ex:178
 #, elixir-autogen, elixir-format
 msgid "Now: %{language}."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:123
+#: lib/belgo_web/live/settings/live.ex:179
 #, elixir-autogen, elixir-format
 msgid "Saved in this browser."
 msgstr ""
 
 #: lib/belgo_web/components/layouts.ex:220
-#: lib/belgo_web/live/settings/live.ex:27
-#: lib/belgo_web/live/settings/live.ex:103
+#: lib/belgo_web/live/settings/live.ex:28
+#: lib/belgo_web/live/settings/live.ex:159
 #, elixir-autogen, elixir-format
 msgid "Settings"
 msgstr ""
@@ -2615,123 +2616,123 @@ msgstr ""
 msgid "Visualization"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:131
+#: lib/belgo_web/live/settings/live.ex:243
 #, elixir-autogen, elixir-format
 msgid "After editing the inventory files by hand, re-read them: invalid files change nothing."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:129
+#: lib/belgo_web/live/settings/live.ex:241
 #, elixir-autogen, elixir-format
 msgid "Inventory files"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:220
+#: lib/belgo_web/live/settings/live.ex:332
 #, elixir-autogen, elixir-format
 msgid "%{remote} is up to date."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:211
+#: lib/belgo_web/live/settings/live.ex:323
 #, elixir-autogen, elixir-format
 msgid "1 commit to push to %{remote}"
 msgid_plural "%{count} commits to push to %{remote}"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/belgo_web/live/settings/live.ex:199
+#: lib/belgo_web/live/settings/live.ex:311
 #, elixir-autogen, elixir-format
 msgid "1 uncommitted change"
 msgid_plural "%{count} uncommitted changes"
 msgstr[0] ""
 msgstr[1] ""
 
-#: lib/belgo_web/live/settings/live.ex:177
-#: lib/belgo_web/live/settings/live.ex:180
+#: lib/belgo_web/live/settings/live.ex:289
+#: lib/belgo_web/live/settings/live.ex:292
 #, elixir-autogen, elixir-format
 msgid "Check again"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:183
+#: lib/belgo_web/live/settings/live.ex:295
 #, elixir-autogen, elixir-format
 msgid "Checking…"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:225
+#: lib/belgo_web/live/settings/live.ex:337
 #, elixir-autogen, elixir-format
 msgid "Commit"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:69
+#: lib/belgo_web/live/settings/live.ex:77
 #, elixir-autogen, elixir-format
 msgid "Commit failed: %{message}"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:218
+#: lib/belgo_web/live/settings/live.ex:330
 #, elixir-autogen, elixir-format
 msgid "Commits to push to %{remote}."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:66
+#: lib/belgo_web/live/settings/live.ex:74
 #, elixir-autogen, elixir-format
 msgid "Committed: %{paths}."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:185
+#: lib/belgo_web/live/settings/live.ex:297
 #, elixir-autogen, elixir-format
 msgid "Disabled: add a git key to config.yaml to version the inventory files."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:171
+#: lib/belgo_web/live/settings/live.ex:283
 #, elixir-autogen, elixir-format
 msgid "Git versioning"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:72
+#: lib/belgo_web/live/settings/live.ex:80
 #, elixir-autogen, elixir-format
 msgid "Git versioning is disabled."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:193
+#: lib/belgo_web/live/settings/live.ex:305
 #, elixir-autogen, elixir-format
 msgid "Last commit:"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:209
+#: lib/belgo_web/live/settings/live.ex:321
 #, elixir-autogen, elixir-format
 msgid "No remote configured (git.remote): nothing is pushed."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:197
+#: lib/belgo_web/live/settings/live.ex:309
 #, elixir-autogen, elixir-format
 msgid "No uncommitted change."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:63
+#: lib/belgo_web/live/settings/live.ex:71
 #, elixir-autogen, elixir-format
 msgid "Nothing to commit."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:162
+#: lib/belgo_web/live/settings/live.ex:274
 #, elixir-autogen, elixir-format
 msgid "Push failed: %{message}"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:156
+#: lib/belgo_web/live/settings/live.ex:268
 #, elixir-autogen, elixir-format
 msgid "Pushed %{commit}."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:233
+#: lib/belgo_web/live/settings/live.ex:345
 #: lib/belgo_web/live/sync/live.ex:100
 #, elixir-autogen, elixir-format
 msgid "Pushing…"
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:159
+#: lib/belgo_web/live/settings/live.ex:271
 #, elixir-autogen, elixir-format
 msgid "The remote is up to date."
 msgstr ""
 
-#: lib/belgo_web/live/settings/live.ex:190
+#: lib/belgo_web/live/settings/live.ex:302
 #, elixir-autogen, elixir-format
 msgid "The repository is created on the first commit."
 msgstr ""
@@ -3282,4 +3283,74 @@ msgstr ""
 #: lib/belgo_web/components/layouts.ex:104
 #, elixir-autogen, elixir-format
 msgid "Close menu"
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:140
+#, elixir-autogen, elixir-format
+msgid "A key name uses lowercase letters, digits, - and _ (64 at most)."
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:142
+#, elixir-autogen, elixir-format
+msgid "A key with this name exists already."
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:125
+#, elixir-autogen, elixir-format
+msgid "API key %{name} revoked."
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:185
+#, elixir-autogen, elixir-format
+msgid "API keys"
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:148
+#, elixir-autogen, elixir-format
+msgid "Failed: %{reason}"
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:236
+#, elixir-autogen, elixir-format
+msgid "Generate"
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:197
+#, elixir-autogen, elixir-format
+msgid "Key %{name}: copy it now, it will not be shown again."
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:234
+#, elixir-autogen, elixir-format
+msgid "Key name"
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:187
+#, elixir-autogen, elixir-format
+msgid "Keys authenticate requests to /graphql (Authorization: Bearer <key>). Only their hash is stored in api.yaml; a key is shown once."
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:226
+#, elixir-autogen, elixir-format
+msgid "No API key."
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:221
+#, elixir-autogen, elixir-format
+msgid "Revoke"
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:219
+#, elixir-autogen, elixir-format
+msgid "Revoke the key %{name}?"
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:143
+#, elixir-autogen, elixir-format
+msgid "This API key does not exist."
+msgstr ""
+
+#: lib/belgo_web/live/settings/live.ex:146
+#, elixir-autogen, elixir-format
+msgid "api.yaml is invalid:"
 msgstr ""

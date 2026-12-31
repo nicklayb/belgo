@@ -90,6 +90,18 @@ ingress:
           pathType: Prefix
   tls: []
 
+# Second Ingress for the GraphQL API (`/graphql`), which authenticates with its own
+# API keys: leave out the forward auth (e.g. Authelia) middleware of `ingress` here.
+# The proxy picks the most specific path, so `/graphql` bypasses the main Ingress.
+# Empty className / hosts / tls fall back to those of `ingress`.
+apiIngress:
+  enabled: false
+  className: ""
+  annotations: {}
+  path: /graphql
+  hosts: []
+  tls: []
+
 # Gateway API HTTPRoute, the alternative to an Ingress.
 httpRoute:
   enabled: false

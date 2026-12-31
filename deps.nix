@@ -187,6 +187,51 @@ let
     with self;
     {
 
+      absinthe =
+        let
+          version = "1.14.2";
+          drv = buildMix {
+            inherit version;
+            name = "absinthe";
+            appConfigPath = ./config;
+
+            src = fetchHex {
+              inherit version;
+              pkg = "absinthe";
+              sha256 = "1b1dd72aa0643c3387cbe4751eb98fa1a981ee5e0febdca545bbf509523b01d9";
+            };
+
+            beamDeps = [
+              decimal
+              nimble_parsec
+              telemetry
+            ];
+          };
+        in
+        drv;
+
+      absinthe_plug =
+        let
+          version = "1.6.1";
+          drv = buildMix {
+            inherit version;
+            name = "absinthe_plug";
+            appConfigPath = ./config;
+
+            src = fetchHex {
+              inherit version;
+              pkg = "absinthe_plug";
+              sha256 = "269757fb954b0968360053af59694b22d9fceda3271c4234ed94b9873d639162";
+            };
+
+            beamDeps = [
+              absinthe
+              plug
+            ];
+          };
+        in
+        drv;
+
       bandit =
         let
           version = "1.15.0";
@@ -472,6 +517,23 @@ let
               inherit version;
               pkg = "nimble_options";
               sha256 = "3a784a75ef9e407619c8c9e98239b1acd29216deb737044a8c1063e2671ce6d9";
+            };
+          };
+        in
+        drv;
+
+      nimble_parsec =
+        let
+          version = "1.4.2";
+          drv = buildMix {
+            inherit version;
+            name = "nimble_parsec";
+            appConfigPath = ./config;
+
+            src = fetchHex {
+              inherit version;
+              pkg = "nimble_parsec";
+              sha256 = "4b21398942dda052b403bbe1da991ccd03a053668d147d53fb8c4e0efe09c973";
             };
           };
         in
